@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Test</title>
+</head>
+<body>
+    <h1>Module Loading Test</h1>
+    <div id="status">Loading...</div>
+    <script type="module">
+        console.log("Test script loaded");
+        try {
+            import('./js/main.js').then(() => {
+                document.getElementById('status').textContent = 'Modules loaded successfully!';
+                document.getElementById('status').style.color = 'green';
+            }).catch(err => {
+                console.error("Module load error:", err);
+                document.getElementById('status').textContent = 'Error: ' + err.message;
+                document.getElementById('status').style.color = 'red';
+            });
+        } catch (err) {
+            console.error("Script error:", err);
+            document.getElementById('status').textContent = 'Script Error: ' + err.message;
+            document.getElementById('status').style.color = 'red';
+        }
+    </script>
+</body>
+</html>

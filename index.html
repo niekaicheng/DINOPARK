@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Island Escape</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style_fix.css">
+</head>
+
+<body>
+    <div id="game-container">
+        <header>
+            <h1>DINO ISLAND ESCAPE</h1>
+            <p class="subtitle">SURVIVE. EVADE. ESCAPE.</p>
+        </header>
+
+        <div id="game-main">
+            <div id="game-left">
+                <div id="ui-panel">
+                    <div id="status-bar">
+                        <span id="turn-indicator">Turn: Player 1</span>
+                    </div>
+                    <div id="player-panels">
+                        <!-- Consolidated Player Panel -->
+                        <div id="active-player-panel" class="player-panel">
+                            <span id="player-icon" class="p-icon">🧑</span>
+                            <span id="player-label">Player 1</span> Moves: <span id="player-moves">3</span>
+                        </div>
+                    </div>
+                    <div id="message-log">探索地图！找到三个建筑物并到达直升机！</div>
+                    <div id="game-instructions">
+                        <strong>目标：</strong>到达直升机并逃离！<br>
+                        <strong>建筑功能：</strong>🔌电源站=开关电网 | 🎯闸门控制=获得钥匙(必需) | 📡通讯站=揭示地图
+                    </div>
+                </div>
+
+                <div id="game-area">
+                    <canvas id="game-canvas" width="1100" height="950"></canvas>
+                </div>
+            </div>
+
+            <div id="game-sidebar">
+                <div id="controls">
+                    <h3>Actions</h3>
+                    <div class="action-group">
+                        <button id="move-btn" class="active">Move</button>
+                        <button id="run-btn">Run (2x)</button>
+                        <button id="crawl-btn">Crawl</button>
+                        <button id="hide-btn">Hide 🙈</button>
+                    </div>
+                    <div class="control-group">
+                        <button id="end-turn-btn">End Turn</button>
+                        <button id="restart-btn">Restart</button>
+                    </div>
+                </div>
+
+                <div id="legend">
+                    <div class="legend-section">
+                        <h3>Terrain</h3>
+                        <div class="legend-item"><span class="icon">🟩</span> Grass</div>
+                        <div class="legend-item"><span class="icon">🌲</span> Tree</div>
+                        <div class="legend-item"><span class="icon">🌊</span> Water</div>
+                        <div class="legend-item"><span class="icon">🪨</span> Rock</div>
+                        <div class="legend-item"><span class="icon">⛰️</span> Mountain</div>
+                        <div class="legend-item"><span class="icon">💩</span> Mud</div>
+                    </div>
+                    <div class="legend-section">
+                        <h3>Buildings</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        console.log("Index HTML loaded, loading main.js...");
+        window.addEventListener('error', (e) => {
+            console.error('Global error:', e.error, e.message);
+        });
+    </script>
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

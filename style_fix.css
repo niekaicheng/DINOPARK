@@ -1,0 +1,7 @@
+/* Canvas fix - set display size, buffer size handled by JS */
+canvas {
+    width: 1100px !important;
+    height: 950px !important;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+}

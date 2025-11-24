@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - Dino Park</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #222; color: #0f0; }
+        .log { background: #000; padding: 10px; margin: 10px 0; border: 1px solid #0f0; }
+        .error { color: #f00; }
+        .success { color: #0f0; }
+        canvas { border: 2px solid #0f0; background: #111; }
+    </style>
+</head>
+<body>
+    <h1>Dino Park Debug Page</h1>
+    <div class="log" id="log"></div>
+    <canvas id="game-canvas" width="800" height="600"></canvas>
+    
+    <script type="module">
+        const log = document.getElementById('log');
+        function addLog(msg, isError = false) {
+            const div = document.createElement('div');
+            div.textContent = new Date().toLocaleTimeString() + ' - ' + msg;
+            div.className = isError ? 'error' : 'success';
+            log.appendChild(div);
+            console.log(msg);
+        }
+
+        addLog('Starting module load test...');
+
+        try {
+            addLog('Importing constants...');
+            const constantsModule = await import('./js/constants.js');
+            addLog('✓ Constants loaded: ' + Object.keys(constantsModule).join(', '));
+
+            addLog('Importing gameState...');
+            const gameStateModule = await import('./js/gameState.js');
+            addLog('✓ GameState loaded');
+
+            addLog('Importing hexUtils...');
+            const hexUtilsModule = await import('./js/hexUtils.js');
+            addLog('✓ HexUtils loaded');
+
+            addLog('Importing gameUtils...');
+            const gameUtilsModule = await import('./js/gameUtils.js');
+            addLog('✓ GameUtils loaded');
+
+            addLog('Importing rendering...');
+            const renderingModule = await import('./js/rendering.js');
+            addLog('✓ Rendering loaded');
+
+            addLog('Importing mapGenerator...');
+            const mapGenModule = await import('./js/mapGenerator.js');
+            addLog('✓ MapGenerator loaded');
+
+            addLog('Importing gameLogic...');
+            const gameLogicModule = await import('./js/gameLogic.js');
+            addLog('✓ GameLogic loaded');
+
+            addLog('Importing enemies...');
+            const enemiesModule = await import('./js/enemies.js');
+            addLog('✓ Enemies loaded');
+
+            addLog('Importing input...');
+            const inputModule = await import('./js/input.js');
+            addLog('✓ Input loaded');
+
+            addLog('Importing main...');
+            const mainModule = await import('./js/main.js');
+            addLog('✓ Main loaded');
+
+            addLog('ALL MODULES LOADED SUCCESSFULLY!');
+            
+            // Test drawing
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f0';
+            ctx.font = '24px Arial';
+            ctx.fillText('Modules loaded! Game should be working.', 50, 50);
+            
+        } catch (err) {
+            addLog('ERROR: ' + err.message, true);
+            addLog('Stack: ' + err.stack, true);
+            console.error(err);
+        }
+    </script>
+</body>
+</html>

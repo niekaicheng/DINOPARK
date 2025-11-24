@@ -1,0 +1,129 @@
+import { gameState } from './gameState.js';
+import { MOVES_PER_TURN, TILE_POWER, TILE_GATE, TILE_COMMS, TILE_EXIT, TILE_MUD, TILE_TREE, TILE_ROCK, TILE_WATER, TILE_MOUNTAIN } from './constants.js';
+import { getDistance, getFenceKey } from './hexUtils.js';
+import { updateExploredTiles, updateUI, showMessage } from './gameUtils.js';
+import { draw } from './rendering.js';
+
+// Player Movement and Game Logic
+export function movePlayer(targetQ, targetR) {
+    const playerKey = `player${gameState.currentPlayer}`;
+    const player = gameState[playerKey];
+
+    if (player.moves <= 0) {
+        showMessage("No moves left!");
+        return;
+    }
+
+    // Reset hidden status when player moves
+    if (player.hidden) {
+        player.hidden = false;
+        showMessage("No longer hidden!");
+    }
+
+    const dist = getDistance(player, { q: targetQ, r: targetR });
+    if (dist !== 1) return;
+
+    const tile = gameState.map[`${targetQ},${targetR}`];
+    if (tile === undefined) return;
+
+    // Check Fence
+    const fenceKey = getFenceKey(player, { q: targetQ, r: targetR });
+    if (gameState.fences.has(fenceKey) && !gameState.buildings.power) {
+        showMessage("ZAP! Electric Fence! Game Over.");
+        gameOver();
+        return;
+    }
+
+    if (tile === TILE_MOUNTAIN || tile === TILE_WATER || tile === TILE_TREE || tile === TILE_ROCK) {
+        showMessage("Blocked!");
+        return;
+    }
+
+    let cost = 1;
+    if (tile === TILE_MUD) cost = 2;
+    if (player.stance === 'crawl') cost = 2;
+    if (player.stance === 'run') cost = 1;
+
+    if (player.moves < cost) {
+        showMessage("Not enough moves!");
+        return;
+    }
+
+    player.q = targetQ;
+    player.r = targetR;
+    player.moves -= cost;
+
+    // Handle building interactions
+    if (tile === TILE_POWER) {
+        gameState.buildings.power = !gameState.buildings.power;
+        showMessage(gameState.buildings.power ? "🔌 Power Hacked! Fences Disabled." : "🔌 Power: Fences Re-enabled!");
+    }
+
+    if (tile === TILE_GATE && !gameState.buildings.gate) {
+        gameState.buildings.gate = true;
+        showMessage("🎯 Gate Hacked! Got Key!");
+    }
+
+    if (tile === TILE_COMMS && !gameState.buildings.comms) {
+        gameState.buildings.comms = true;
+        showMessage("📡 Comms Hacked! Map Revealed!");
+        gameState.mapRevealed = true; // Global flag for map reveal
+        updateExploredTiles();
+    }
+
+    if (tile === TILE_EXIT) {
+        if (gameState.buildings.gate) {
+            gameWin();
+        } else {
+            showMessage("🚁 Exit Locked! Need Gate Key.");
+        }
+    }
+
+    updateExploredTiles();
+    updateUI();
+    draw();
+}
+
+export function setStance(stance) {
+    const playerKey = `player${gameState.currentPlayer}`;
+    gameState[playerKey].stance = stance;
+
+    const moveBtn = document.getElementById('move-btn');
+    const runBtn = document.getElementById('run-btn');
+    const crawlBtn = document.getElementById('crawl-btn');
+    if (moveBtn) moveBtn.classList.toggle('active', stance === 'move');
+    if (runBtn) runBtn.classList.toggle('active', stance === 'run');
+    if (crawlBtn) crawlBtn.classList.toggle('active', stance === 'crawl');
+}
+
+export function toggleHide() {
+    const playerKey = `player${gameState.currentPlayer}`;
+    const player = gameState[playerKey];
+
+    if (player.moves <= 0) {
+        showMessage("No moves left!");
+        return;
+    }
+
+    player.hidden = true;
+    player.moves -= 1; // Consume 1 move to hide
+    showMessage(`Player ${gameState.currentPlayer} is hidden! 🥷 (${player.moves} moves left)`);
+    console.log(`${playerKey} hidden status:`, player.hidden);
+    
+    // Update UI to show remaining moves
+    updateUI();
+    // Redraw immediately to show icon change
+    draw();
+}
+
+export function gameWin() {
+    gameState.gameOver = true;
+    showMessage("ESCAPED! WIN! 🎉");
+    draw();
+}
+
+export function gameOver() {
+    gameState.gameOver = true;
+    showMessage("GAME OVER 💀");
+    draw();
+}
