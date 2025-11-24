@@ -34,15 +34,32 @@ export function movePlayer(targetQ, targetR) {
         return;
     }
 
-    if (tile === TILE_MOUNTAIN || tile === TILE_WATER || tile === TILE_TREE || tile === TILE_ROCK) {
-        showMessage("Blocked!");
-        return;
+    // Crawl mode can pass through rocks and mud
+    if (player.stance !== 'crawl') {
+        if (tile === TILE_MOUNTAIN || tile === TILE_WATER || tile === TILE_TREE || tile === TILE_ROCK) {
+            showMessage("Blocked!");
+            return;
+        }
+    } else {
+        // In crawl mode, only water, mountain, and tree are blocked
+        if (tile === TILE_MOUNTAIN || tile === TILE_WATER || tile === TILE_TREE) {
+            showMessage("Blocked!");
+            return;
+        }
     }
 
+    // Calculate movement cost
     let cost = 1;
     if (tile === TILE_MUD) cost = 2;
-    if (player.stance === 'crawl') cost = 2;
-    if (player.stance === 'run') cost = 1;
+    if (tile === TILE_ROCK && player.stance === 'crawl') cost = 2;
+    
+    // Adjust cost based on stance
+    if (player.stance === 'crawl' && tile !== TILE_ROCK && tile !== TILE_MUD) {
+        cost = 2; // Crawl is slower on normal terrain
+    }
+    if (player.stance === 'run') {
+        cost = Math.max(1, Math.floor(cost / 2)); // Run is faster
+    }
 
     if (player.moves < cost) {
         showMessage("Not enough moves!");

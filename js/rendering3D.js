@@ -356,22 +356,18 @@ function generateClouds() {
             const rainCount = 20 + Math.floor(Math.random() * 30); // 20-50 raindrops
             
             for (let r = 0; r < rainCount; r++) {
-                // Make raindrops extend all the way to the ground
-                const groundY = 0; // Ground level
-                const dropHeight = y - groundY; // From cloud to ground
-                
-                const dropGeometry = new THREE.CylinderGeometry(0.3, 0.3, dropHeight, 4);
+                const dropGeometry = new THREE.CylinderGeometry(0.3, 0.3, 8, 4);
                 const dropMaterial = new THREE.MeshBasicMaterial({
                     color: 0x88ccff,
                     transparent: true,
-                    opacity: 0.3 + Math.random() * 0.2
+                    opacity: 0.4 + Math.random() * 0.3
                 });
                 const drop = new THREE.Mesh(dropGeometry, dropMaterial);
                 
-                // Position raindrops from cloud to ground
-                drop.position.x = x + (Math.random() - 0.5) * 60 * cloudScale;
-                drop.position.y = groundY + dropHeight / 2; // Center of the raindrop cylinder
-                drop.position.z = z + (Math.random() - 0.5) * 60 * cloudScale;
+                // Position raindrops below cloud
+                drop.position.x = x + (Math.random() - 0.5) * 50 * cloudScale;
+                drop.position.y = y - 20 - Math.random() * 140; // Below cloud (20-160 units)
+                drop.position.z = z + (Math.random() - 0.5) * 50 * cloudScale;
                 
                 scene.add(drop);
             }
