@@ -1,6 +1,6 @@
-import { gameState } from './gameState.js';
-import { GRID_RADIUS, TILE_GRASS, TILE_TREE, TILE_WATER, TILE_ROCK, TILE_MUD, TILE_MOUNTAIN, TILE_POWER, TILE_GATE, TILE_COMMS, TILE_EXIT } from './constants.js';
-import { getDistance } from './hexUtils.js';
+import { gameState } from './gameState.js?v=1';
+import { GRID_RADIUS, TILE_GRASS, TILE_TREE, TILE_WATER, TILE_ROCK, TILE_MUD, TILE_MOUNTAIN, TILE_POWER, TILE_GATE, TILE_COMMS, TILE_EXIT } from './constants.js?v=1';
+import { getDistance } from './hexUtils.js?v=1';
 
 // Map Generation Logic
 export function generateMap() {
@@ -88,8 +88,8 @@ export function spawnEntities() {
         
         const [q, r] = key.split(',').map(Number);
 
-        // 30% chance for Carnivore, 70% Herbivore (more herbivores)
-        const isCarnivore = Math.random() < 0.3;
+        // 20% chance for Carnivore, 80% Herbivore (increased herbivores)
+        const isCarnivore = Math.random() < 0.2;
         const typeList = isCarnivore ? carnivores : herbivores;
         const type = typeList[Math.floor(Math.random() * typeList.length)];
 

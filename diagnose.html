@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D游戏诊断</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #00ff00;
+        }
+        .log {
+            background: #000;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 10px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error { color: #ff4444; }
+        .success { color: #44ff44; }
+        .warning { color: #ffaa44; }
+        .info { color: #4444ff; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>🦖 恐龙岛 3D - 诊断工具</h1>
+    
+    <button onclick="testModules()">测试 ES6 模块</button>
+    <button onclick="testThreeJS()">测试 Three.js</button>
+    <button onclick="testModels()">测试模型文件</button>
+    <button onclick="location.href='index3D.html'">启动游戏</button>
+    
+    <h2>诊断日志:</h2>
+    <div class="log" id="log"></div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module">
+        window.log = function(msg, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = type;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(msg);
+        };
+
+        window.testModules = async function() {
+            log('开始测试 ES6 模块加载...', 'info');
+            try {
+                const { HEX_SIZE } = await import('./js/constants.js');
+                log(`✅ constants.js 加载成功 (HEX_SIZE=${HEX_SIZE})`, 'success');
+                
+                const { gameState } = await import('./js/gameState.js');
+                log('✅ gameState.js 加载成功', 'success');
+                
+                log('✅ 所有核心模块加载正常！', 'success');
+            } catch (error) {
+                log(`❌ 模块加载失败: ${error.message}`, 'error');
+                log(`详细: ${error.stack}`, 'error');
+            }
+        };
+
+        window.testThreeJS = async function() {
+            log('开始测试 Three.js 加载...', 'info');
+            try {
+                // Test with importmap
+                const THREE = await import('three');
+                log('✅ Three.js 核心库加载成功', 'success');
+                log(`   版本信息: ${THREE.REVISION}`, 'info');
+                
+                const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+                log('✅ OrbitControls 加载成功', 'success');
+                
+                const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+                log('✅ GLTFLoader 加载成功', 'success');
+                
+                log('✅ Three.js 完整加载成功！', 'success');
+            } catch (error) {
+                log(`❌ Three.js 加载失败: ${error.message}`, 'error');
+                log(`详细: ${error.stack}`, 'error');
+                log(`可能是浏览器不支持 importmap 或 CDN 访问问题`, 'warning');
+            }
+        };
+
+        window.testModels = async function() {
+            log('开始检查模型文件...', 'info');
+            const models = {
+                'character.glb': '玩家角色',
+                'trex.glb': '霸王龙',
+                'raptor.glb': '迅猛龙',
+                'spino.glb': '棘龙',
+                'trike.glb': '三角龙',
+                'stego.glb': '剑龙',
+                'bronto.glb': '雷龙'
+            };
+
+            let foundCount = 0;
+            let missingCount = 0;
+
+            for (const [filename, name] of Object.entries(models)) {
+                try {
+                    const response = await fetch(`models/${filename}`, { method: 'HEAD' });
+                    if (response.ok) {
+                        log(`✅ ${name} (${filename}) - 找到`, 'success');
+                        foundCount++;
+                    } else {
+                        log(`⚠️ ${name} (${filename}) - 未找到`, 'warning');
+                        missingCount++;
+                    }
+                } catch (error) {
+                    log(`⚠️ ${name} (${filename}) - 未找到`, 'warning');
+                    missingCount++;
+                }
+            }
+
+            log(`\n总结: ${foundCount} 个模型已找到, ${missingCount} 个缺失`, 'info');
+            log('💡 缺失的模型会使用几何体替代，不影响游戏运行', 'info');
+        };
+
+        // 自动运行基础测试
+        log('=== 自动诊断开始 ===', 'info');
+        setTimeout(() => {
+            testModules();
+            setTimeout(() => {
+                testThreeJS();
+                setTimeout(() => {
+                    testModels();
+                }, 1000);
+            }, 1000);
+        }, 500);
+    </script>
+</body>
+</html>

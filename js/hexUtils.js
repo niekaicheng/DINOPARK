@@ -1,4 +1,4 @@
-import { HEX_SIZE, GRID_RADIUS } from './constants.js';
+import { HEX_SIZE, GRID_RADIUS } from './constants.js?v=1';
 
 // Hexagonal Grid Utilities
 
@@ -51,4 +51,23 @@ export function getFenceKey(a, b) {
     const k1 = `${a.q},${a.r}`;
     const k2 = `${b.q},${b.r}`;
     return k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
+}
+
+// Get the exact edge midpoint between two adjacent hexagons
+export function getHexEdgeMidpoint(q1, r1, q2, r2) {
+    // Calculate hex centers
+    const p1 = hexToPixel(q1, r1);
+    const p2 = hexToPixel(q2, r2);
+    
+    // Determine which edge by checking the direction
+    const dq = q2 - q1;
+    const dr = r2 - r1;
+    
+    // Calculate exact edge midpoint (not hex center midpoint)
+    // This gives us the point on the shared edge
+    return {
+        x: (p1.x + p2.x) / 2,
+        y: (p1.y + p2.y) / 2,
+        angle: Math.atan2(p2.y - p1.y, p2.x - p1.x)
+    };
 }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dino Island Escape 3D</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style_fix.css">
+    <style>
+        #game-canvas-3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: pointer;
+        }
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: 950px;
+        }
+        #loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 50, 0, 0.95), rgba(50, 0, 0, 0.95));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            z-index: 1000;
+        }
+        #loading-screen.hidden {
+            display: none;
+        }
+        #loading-screen p {
+            margin: 10px 0;
+        }
+        #loading-screen .tip {
+            font-size: 14px;
+            color: #aaa;
+            max-width: 600px;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <header>
+            <h1>DINO ISLAND ESCAPE 3D</h1>
+            <p class="subtitle">SURVIVE. EVADE. ESCAPE.</p>
+        </header>
+
+        <div id="game-main">
+            <div id="game-left">
+                <div id="ui-panel">
+                    <div id="status-bar">
+                        <span id="turn-indicator">Turn: Player 1</span>
+                    </div>
+                    <div id="player-panels">
+                        <div id="active-player-panel" class="player-panel">
+                            <span id="player-icon" class="p-icon">🧑</span>
+                            <span id="player-label">Player 1</span> Moves: <span id="player-moves">3</span>
+                        </div>
+                    </div>
+                    <div id="message-log">探索地图！找到三个建筑物并到达直升机！</div>
+                    <div id="game-instructions">
+                        <strong>目标：</strong>到达直升机并逃离！<br>
+                        <strong>建筑功能：</strong>⚡电源站=开关电网 | 🛑闸门控制=获得钥匙(必需) | 📡通讯站=揭示地图<br>
+                        <strong>3D控制：</strong>鼠标左键=选择移动 | 鼠标右键拖动=旋转视角 | 滚轮=缩放
+                    </div>
+                </div>
+
+                <div id="game-area">
+                    <div id="loading-screen">
+                        <p id="loading-text">Loading 3D Scene... 🦖</p>
+                        <p class="tip">💡 提示：将 glTF 模型文件放入 models/ 文件夹以使用真实的恐龙和角色模型！</p>
+                        <p class="tip">参考 MODEL_GUIDE.md 获取详细说明</p>
+                    </div>
+                    <canvas id="game-canvas-3d"></canvas>
+                </div>
+            </div>
+
+            <div id="game-sidebar">
+                <div id="controls">
+                    <h3>Actions</h3>
+                    <div class="action-group">
+                        <button id="move-btn" class="active">Move</button>
+                        <button id="run-btn">Run (2x)</button>
+                        <button id="crawl-btn">Crawl</button>
+                        <button id="hide-btn">Hide 🙈</button>
+                    </div>
+                    <div class="control-group">
+                        <button id="end-turn-btn">End Turn</button>
+                        <button id="restart-btn">Restart</button>
+                    </div>
+                </div>
+
+                <div id="legend">
+                    <div class="legend-section">
+                        <h3>Camera Controls</h3>
+                        <div class="legend-item">🖱️ Left Click: Select Tile</div>
+                        <div class="legend-item">🖱️ Right Drag: Rotate</div>
+                        <div class="legend-item">🔍 Scroll: Zoom</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="js/main3D.js?v=20251124-30"></script>
+</body>
+
+</html>

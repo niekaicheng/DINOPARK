@@ -1,8 +1,8 @@
-import { gameState } from './gameState.js';
-import { MOVES_PER_TURN, TILE_POWER, TILE_GATE, TILE_COMMS, TILE_EXIT, TILE_MUD, TILE_TREE, TILE_ROCK, TILE_WATER, TILE_MOUNTAIN } from './constants.js';
-import { getDistance, getFenceKey } from './hexUtils.js';
-import { updateExploredTiles, updateUI, showMessage } from './gameUtils.js';
-import { draw } from './rendering.js';
+import { gameState } from './gameState.js?v=1';
+import { MOVES_PER_TURN, TILE_POWER, TILE_GATE, TILE_COMMS, TILE_EXIT, TILE_MUD, TILE_TREE, TILE_ROCK, TILE_WATER, TILE_MOUNTAIN } from './constants.js?v=2';
+import { getDistance, getFenceKey } from './hexUtils.js?v=1';
+import { updateExploredTiles, updateUI, showMessage } from './gameUtils.js?v=1';
+import { draw } from './rendering.js?v=1';
 
 // Player Movement and Game Logic
 export function movePlayer(targetQ, targetR) {
@@ -81,7 +81,13 @@ export function movePlayer(targetQ, targetR) {
 
     updateExploredTiles();
     updateUI();
-    draw();
+    
+    // Call draw function (works for both 2D and 3D)
+    if (window.requestDraw) {
+        window.requestDraw();
+    } else {
+        draw();
+    }
 }
 
 export function setStance(stance) {
@@ -113,17 +119,29 @@ export function toggleHide() {
     // Update UI to show remaining moves
     updateUI();
     // Redraw immediately to show icon change
-    draw();
+    if (window.requestDraw) {
+        window.requestDraw();
+    } else {
+        draw();
+    }
 }
 
 export function gameWin() {
     gameState.gameOver = true;
     showMessage("ESCAPED! WIN! 🎉");
-    draw();
+    if (window.requestDraw) {
+        window.requestDraw();
+    } else {
+        draw();
+    }
 }
 
 export function gameOver() {
     gameState.gameOver = true;
     showMessage("GAME OVER 💀");
-    draw();
+    if (window.requestDraw) {
+        window.requestDraw();
+    } else {
+        draw();
+    }
 }

@@ -1,9 +1,10 @@
-import { gameState } from './gameState.js';
-import { MOVES_PER_TURN, DINO_STATS, TILE_WATER } from './constants.js';
-import { getDistance, getNeighbors, getFenceKey } from './hexUtils.js';
-import { showMessage, updateUI } from './gameUtils.js';
-import { gameOver, setStance } from './gameLogic.js';
-import { draw } from './rendering.js';
+import { gameState } from './gameState.js?v=1';
+import { MOVES_PER_TURN, DINO_STATS, TILE_WATER } from './constants.js?v=2';
+import { getDistance, getNeighbors, getFenceKey } from './hexUtils.js?v=1';
+import { showMessage, updateUI } from './gameUtils.js?v=1';
+import { gameOver, setStance } from './gameLogic.js?v=1';
+import { draw } from './rendering.js?v=1';
+import { focusCamera } from './rendering3D.js?v=1';
 
 // Enemy AI - simplified for modular version
 export function endHumanTurn() {
@@ -17,6 +18,10 @@ export function endHumanTurn() {
         showMessage("Player 2's Turn");
         // Update stance buttons for P2
         setStance(gameState.player2.stance);
+        // Focus camera on Player 2
+        if (typeof focusCamera === 'function') {
+            focusCamera(gameState.player2.q, gameState.player2.r);
+        }
     } else if (gameState.turn === 'player2') {
         // Switch to Enemies
         gameState.turn = 'dino';
@@ -119,6 +124,14 @@ function dinoTurn() {
         updateUI();
         showMessage("Player 1's Turn!");
         setStance(gameState.player1.stance);
-        draw();
+        // Focus camera on Player 1
+        if (typeof focusCamera === 'function') {
+            focusCamera(gameState.player1.q, gameState.player1.r);
+        }
+        if (window.requestDraw) {
+            window.requestDraw();
+        } else {
+            draw();
+        }
     }
 }

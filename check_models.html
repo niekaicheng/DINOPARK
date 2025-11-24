@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型检查工具 - 恐龙岛</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+        .model-list {
+            display: grid;
+            gap: 15px;
+        }
+        .model-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .model-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .model-path {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        .status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .status.loaded {
+            background: #4caf50;
+        }
+        .status.missing {
+            background: #ff9800;
+        }
+        .status.checking {
+            background: #2196f3;
+        }
+        .summary {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .summary-stat {
+            display: inline-block;
+            margin: 0 20px;
+            font-size: 24px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #45a049;
+        }
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 4px solid #ffd93d;
+        }
+        .instructions h3 {
+            margin-top: 0;
+        }
+        .instructions ul {
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦖 恐龙岛 3D 模型检查工具</h1>
+        <p class="subtitle">检查哪些模型已加载，哪些需要下载</p>
+
+        <div class="model-list" id="modelList">
+            <!-- Will be populated by JavaScript -->
+        </div>
+
+        <div class="summary">
+            <div class="summary-stat">
+                ✅ 已加载: <span id="loadedCount">0</span>
+            </div>
+            <div class="summary-stat">
+                ⚠️ 缺失: <span id="missingCount">0</span>
+            </div>
+            <div class="summary-stat">
+                📦 总计: <span id="totalCount">0</span>
+            </div>
+            <br><br>
+            <a href="index3D.html" class="btn">启动游戏 🎮</a>
+        </div>
+
+        <div class="instructions">
+            <h3>💡 如何添加缺失的模型？</h3>
+            <ul>
+                <li><strong>步骤 1:</strong> 访问 <a href="https://sketchfab.com/" target="_blank" style="color: #ffd93d;">Sketchfab.com</a></li>
+                <li><strong>步骤 2:</strong> 搜索对应的模型名称 (例如: "low poly t-rex")</li>
+                <li><strong>步骤 3:</strong> 筛选 "Downloadable" + "Free"</li>
+                <li><strong>步骤 4:</strong> 下载 <strong>glTF Binary (.glb)</strong> 格式</li>
+                <li><strong>步骤 5:</strong> 重命名为表格中的文件名 (例如: trex.glb)</li>
+                <li><strong>步骤 6:</strong> 放入 <code>models/</code> 文件夹</li>
+                <li><strong>步骤 7:</strong> 刷新此页面检查</li>
+            </ul>
+            <p><strong>详细教程:</strong> 参考 <code>MODEL_GUIDE.md</code> 或 <code>QUICK_START.md</code></p>
+        </div>
+    </div>
+
+    <script>
+        const MODEL_PATHS = {
+            player: 'models/character.glb',
+            trex: 'models/trex.glb',
+            raptor: 'models/raptor.glb',
+            spino: 'models/spino.glb',
+            trike: 'models/trike.glb',
+            stego: 'models/stego.glb',
+            bronto: 'models/bronto.glb',
+            tree: 'models/tree.glb',
+            rock: 'models/rock.glb',
+            building: 'models/building.glb'
+        };
+
+        const MODEL_DESCRIPTIONS = {
+            player: '玩家角色',
+            trex: '霸王龙 (T-Rex)',
+            raptor: '迅猛龙 (Raptor)',
+            spino: '棘龙 (Spinosaurus)',
+            trike: '三角龙 (Triceratops)',
+            stego: '剑龙 (Stegosaurus)',
+            bronto: '雷龙 (Brontosaurus)',
+            tree: '树木装饰',
+            rock: '岩石装饰',
+            building: '建筑装饰'
+        };
+
+        const modelList = document.getElementById('modelList');
+        let loadedCount = 0;
+        let missingCount = 0;
+
+        async function checkModel(path) {
+            try {
+                const response = await fetch(path, { method: 'HEAD' });
+                return response.ok;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        async function checkAllModels() {
+            const entries = Object.entries(MODEL_PATHS);
+            document.getElementById('totalCount').textContent = entries.length;
+
+            for (const [name, path] of entries) {
+                const div = document.createElement('div');
+                div.className = 'model-item';
+                div.innerHTML = `
+                    <div>
+                        <div class="model-name">${MODEL_DESCRIPTIONS[name] || name}</div>
+                        <div class="model-path">${path}</div>
+                    </div>
+                    <div class="status checking" id="status-${name}">检查中...</div>
+                `;
+                modelList.appendChild(div);
+
+                const exists = await checkModel(path);
+                const statusEl = document.getElementById(`status-${name}`);
+                
+                if (exists) {
+                    statusEl.className = 'status loaded';
+                    statusEl.textContent = '✅ 已加载';
+                    loadedCount++;
+                } else {
+                    statusEl.className = 'status missing';
+                    statusEl.textContent = '⚠️ 缺失';
+                    missingCount++;
+                }
+
+                document.getElementById('loadedCount').textContent = loadedCount;
+                document.getElementById('missingCount').textContent = missingCount;
+            }
+        }
+
+        // Start checking when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', checkAllModels);
+        } else {
+            checkAllModels();
+        }
+    </script>
+</body>
+</html>

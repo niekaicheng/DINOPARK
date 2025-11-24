@@ -1,6 +1,6 @@
-import { gameState } from './gameState.js';
-import { GRID_RADIUS, VISION_RADIUS } from './constants.js';
-import { getDistance } from './hexUtils.js';
+import { gameState } from './gameState.js?v=1';
+import { GRID_RADIUS, VISION_RADIUS } from './constants.js?v=2';
+import { getDistance } from './hexUtils.js?v=1';
 
 // Fog of War Management
 export function updateExploredTiles() {

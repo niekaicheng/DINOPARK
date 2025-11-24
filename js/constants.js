@@ -1,8 +1,8 @@
 // Game Constants
-export const HEX_SIZE = 35;
+export const HEX_SIZE = 50; // Increased from 35 to fit more plants
 export const GRID_RADIUS = 24; // Expanded map - 2x larger
 export const MOVES_PER_TURN = 3;
-export const VISION_RADIUS = 5; // Increased vision to see more
+export const VISION_RADIUS = 2; // Player vision range (2 hexes)
 
 export const PLAYER_1_START = { q: 0, r: 0 };
 export const PLAYER_2_START = { q: 2, r: -2 };
