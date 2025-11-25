@@ -1,7 +1,71 @@
+/* Fix all layout issues */
+* {
+    box-sizing: border-box !important;
+}
+
+body {
+    overflow-x: hidden !important;
+    padding: 10px !important;
+}
+
 /* Canvas fix - set display size, buffer size handled by JS */
 canvas {
-    width: 1100px !important;
+    width: 100% !important;
     height: 950px !important;
+    max-width: 100% !important;
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
 }
+
+/* Ensure game container doesn't overflow */
+#game-container {
+    max-width: 1600px !important;
+    width: 100% !important;
+    overflow: visible !important;
+    margin: 0 auto !important;
+}
+
+#game-main {
+    display: flex !important;
+    gap: 15px !important;
+    width: 100% !important;
+    overflow: visible !important;
+}
+
+#game-left {
+    flex: 1 !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 275px) !important;
+    overflow: hidden !important;
+}
+
+#game-sidebar {
+    width: 260px !important;
+    min-width: 260px !important;
+    max-width: 260px !important;
+    flex-shrink: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+#game-area {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+}
+
+#ui-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+#message-log, #game-instructions {
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+}
+
+#controls, #legend {
+    width: 100% !important;
+}
+
+

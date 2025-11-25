@@ -14,6 +14,9 @@ let entityMeshes = new Map(); // Map entity ID to mesh
 let raycaster, mouse;
 let selectedHex = null;
 
+// Camera view mode
+let isFirstPersonView = false;
+
 // Decoration persistence - store decoration data per tile to prevent regeneration
 if (!window.tileDecorations) {
     window.tileDecorations = {};
@@ -2483,11 +2486,37 @@ export function setupRaycaster(onHexClick) {
 // Camera helper - focus on specific hex
 export function focusCamera(q, r, smooth = true) {
     const pos = hexToWorld3D(q, r);
-    if (smooth) {
-        // Smooth camera movement would require GSAP or similar
-        controls.target.set(pos.x, 0, pos.z);
+    
+    if (isFirstPersonView) {
+        // First person view - camera at player position with eye height
+        const eyeHeight = 25; // Eye height above ground
+        camera.position.set(pos.x, eyeHeight, pos.z);
+        
+        // Look forward based on player's perspective
+        const lookDistance = 100;
+        camera.lookAt(pos.x, eyeHeight, pos.z - lookDistance);
+        
+        // Disable orbit controls in first person
+        controls.enabled = false;
     } else {
-        controls.target.set(pos.x, 0, pos.z);
+        // Third person view - orbit around player
+        if (smooth) {
+            controls.target.set(pos.x, 0, pos.z);
+        } else {
+            controls.target.set(pos.x, 0, pos.z);
+        }
+        controls.enabled = true;
+        controls.update();
     }
-    controls.update();
+}
+
+// Toggle between first-person and third-person view
+export function toggleFirstPersonView() {
+    isFirstPersonView = !isFirstPersonView;
+    
+    // Update camera for current player
+    const currentPlayer = gameState.currentPlayer === 1 ? gameState.player1 : gameState.player2;
+    focusCamera(currentPlayer.q, currentPlayer.r, false);
+    
+    return isFirstPersonView;
 }

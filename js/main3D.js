@@ -1,7 +1,7 @@
 import { gameState } from './gameState.js?v=1';
 import { MOVES_PER_TURN, PLAYER_1_START, PLAYER_2_START } from './constants.js?v=2';
 import { generateMap, spawnEntities } from './mapGenerator.js?v=1';
-import { init3DScene, draw3D, animate3D, setupRaycaster, focusCamera } from './rendering3D.js?v=1';
+import { init3DScene, draw3D, animate3D, setupRaycaster, focusCamera, toggleFirstPersonView } from './rendering3D.js?v=1';
 import { updateExploredTiles, updateUI } from './gameUtils.js?v=1';
 import { movePlayer, setStance, toggleHide } from './gameLogic.js?v=1';
 import { endHumanTurn } from './enemies.js?v=2';
@@ -64,6 +64,7 @@ function setupInputHandlers3D() {
     const runBtn = document.getElementById('run-btn');
     const crawlBtn = document.getElementById('crawl-btn');
     const hideBtn = document.getElementById('hide-btn');
+    const fpsViewBtn = document.getElementById('fps-view-btn');
     const endTurnBtn = document.getElementById('end-turn-btn');
     const restartBtn = document.getElementById('restart-btn');
 
@@ -75,6 +76,15 @@ function setupInputHandlers3D() {
         hideBtn.addEventListener('click', () => {
             console.log('Hide button clicked');
             toggleHide();
+        });
+    }
+
+    // First Person View toggle
+    if (fpsViewBtn) {
+        fpsViewBtn.addEventListener('click', () => {
+            const isFPS = toggleFirstPersonView();
+            fpsViewBtn.textContent = isFPS ? '🎥 Third Person View' : '👁️ First Person View';
+            fpsViewBtn.classList.toggle('active', isFPS);
         });
     }
 
@@ -98,6 +108,13 @@ function setupInputHandlers3D() {
             e.preventDefault();
             if (gameState.turn.startsWith('player') && !gameState.gameOver) {
                 endHumanTurn();
+            }
+        }
+        // Toggle FPS view with 'F' key
+        if (e.key === 'f' || e.key === 'F') {
+            e.preventDefault();
+            if (fpsViewBtn) {
+                fpsViewBtn.click();
             }
         }
     });
